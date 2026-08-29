@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6208C4">
+<title>Bitcoin para todos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Montserrat:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --violet: #6208C4;
+    --ink: #1A1224;
+    --paper: #F6F1E8;
+    --mute: #7A7188;
+    --bar: #E4DDD0;
+    --size: 1.125rem;
+  }
+  html.dark {
+    --ink: #F6F1E8;
+    --paper: #140C1C;
+    --mute: #A89BB8;
+    --bar: #2A2036;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0710; }
+  body {
+    font-family: "Source Serif 4", Georgia, serif;
+    color: var(--ink);
+    overscroll-behavior: none;
+  }
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: max(18px, env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));
+  }
+  .screen.on { display: flex; }
+  .screen.cover, .screen.opener {
+    background: var(--violet);
+    color: #fff;
+    padding: 0;
+  }
+  .cover-img {
+    flex: 1;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover-cta {
+    font-family: Montserrat, sans-serif;
+    text-align: center;
+    padding: 18px 22px calc(28px + env(safe-area-inset-bottom));
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .opener-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 28px;
+  }
+  .opener-kicker {
+    font-family: Montserrat, sans-serif;
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    opacity: .85;
+  }
+  .opener-inner h1 {
+    font-family: Fraunces, serif;
+    font-size: 2.4rem;
+    line-height: 1.12;
+    font-weight: 600;
+    margin: 14px 0 18px;
+  }
+  .opener-deck { font-size: 1.05rem; opacity: .9; line-height: 1.4; }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Montserrat, sans-serif;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--violet);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .tools button {
+    background: none;
+    border: 0;
+    color: var(--mute);
+    font-family: Montserrat, sans-serif;
+    font-size: 13px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  h2 {
+    font-family: Fraunces, serif;
+    font-size: 1.55rem;
+    line-height: 1.2;
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+  .body { flex: 1; }
+  .body p { font-size: var(--size); line-height: 1.55; margin: 0 0 1em; }
+  .pull {
+    font-family: Fraunces, serif;
+    color: var(--violet);
+    font-size: calc(var(--size) + .2rem);
+    line-height: 1.3;
+    border-left: 3px solid var(--violet);
+    padding: 2px 0 2px 14px;
+    margin: 1.2em 0;
+  }
+  html.dark .pull { color: #D4B8FF; border-color: #D4B8FF; }
+  .toc-list { list-style: none; padding: 0; margin: 0; }
+  .toc-list li { border-bottom: 1px solid var(--bar); }
+  .toc-list button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-family: Fraunces, serif;
+    font-size: 1.15rem;
+    padding: 16px 0;
+    cursor: pointer;
+  }
+  .toc-list small {
+    display: block;
+    font-family: Montserrat, sans-serif;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 4px;
+  }
+  .foot { padding-top: 18px; font-family: Montserrat, sans-serif; }
+  .bar { height: 3px; background: var(--bar); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--violet); width: 0; }
+  .meta { text-align: center; color: var(--mute); font-size: 12px; margin: 10px 0 8px; }
+  .nav { display: flex; gap: 10px; }
+  .nav button {
+    flex: 1;
+    font-family: Fraunces, serif;
+    font-size: 1.15rem;
+    padding: 14px;
+    border: 0;
+    background: none;
+    color: var(--violet);
+    cursor: pointer;
+  }
+  .nav button:disabled { opacity: .25; }
+  .end h2 { margin-top: 40px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CHAPTERS = [
+  {
+    id: "1",
+    title: "Por qué hablar de Bitcoin",
+    deck: "Una tecnología disruptiva, y tres cosas que podés hacer hoy.",
+    pages: [
+      {
+        h: "Internet cambió las reglas",
+        html: `<p>Con el siglo XXI el avance tecnológico se aceleró. Hay un puñado de tecnologías, todas hijas de internet, que están empujando ese cambio: plataformas digitales, inteligencia artificial y criptomonedas.</p><p>Internet nació como una red de comunicación pensada para sobrevivir a un ataque. Después se expandió a las universidades. Recién después se volvió lo que usamos todos los días. En los libros de historia, dentro de cincuenta o cien años, es muy probable que se la trate como un hito del tamaño de la caída de Constantinopla.</p>`
+      },
+      {
+        h: "Disruptiva, no “una app nueva”",
+        html: `<p>La analogía útil no es una app nueva. Es la electricidad. O la máquina de vapor. Tecnologías que no mejoran un producto: cambian las reglas con las que se fabrican todos los demás.</p><p>Clayton Christensen llamó a eso tecnología disruptiva. Llega cruda, con un público chico y, a veces, sin una aplicación práctica obvia. La computadora personal, el teléfono móvil, el correo electrónico: todos pasaron por esa etapa incómoda.</p><p>El acto tecnológico se parece a la gravedad. No se detiene por decreto.</p>`
+      },
+      {
+        h: "¿Qué es Bitcoin, entonces?",
+        html: `<p>Bitcoin es una red global de intercambio de valor. Una plataforma digital escalable, programable y sin dueño.</p><p>Es segura, abierta, descentralizada, basada en consenso, inmutable, pública, resistente a la censura y sin intermediarios. Juntas, esas propiedades no existían en el dinero de curso legal.</p><blockquote class="pull">No hace falta suscribir la tesis geopolítica para entender por qué vale la pena mirarlo de cerca.</blockquote>`
+      },
+      {
+        h: "Tres cosas, en este orden",
+        html: `<p>Estudiar. Un buen punto de partida sigue siendo <em>The Internet of Money</em>, de Andreas Antonopoulos. Este libro pretende ser esa puerta de entrada en castellano.</p><p>Instalar una billetera de Bitcoin en el teléfono. No para “invertir”. Para ver cómo se siente tener una dirección propia.</p><p>Tener una primera experiencia con poco dinero. Lo suficiente para enviar, recibir y verificar. Lo insuficiente para que un error te quite el sueño.</p><p>Y un consejo que voy a repetir: no te apabulles con los miles de proyectos que existen. Empezá por Bitcoin.</p>`
+      }
+    ]
+  },
+  {
+    id: "2",
+    title: "Historia del dinero",
+    deck: "Tres trabajos que el dinero nunca dejó de hacer.",
+    pages: [
+      {
+        h: "Una pregunta previa",
+        html: `<p>Si Bitcoin pretende ser un sistema global de pago electrónico, hay una pregunta que no se puede saltear: ¿qué es el dinero?</p><p>No es una pregunta de economistas. Es la única forma seria de entender por qué alguien adoptaría Bitcoin. El dinero fiduciario que usamos hoy no apareció de un día para el otro. Tiene historia.</p>`
+      },
+      {
+        h: "El dinero hace tres cosas",
+        html: `<p><strong>Medio de intercambio:</strong> con qué eficiencia se puede cambiar por bienes y servicios. Durable, transportable, divisible, fungible, difícil de falsificar.</p><p><strong>Unidad de cuenta:</strong> en qué medimos los precios. Estabilidad, facilidad de medición, convergencia.</p><p><strong>Reserva de valor:</strong> mantener poder de compra en el tiempo. Un ratio alto entre el stock ya existente y lo que se produce cada año. Si mañana pueden fabricar el doble, lo que ahorraste ayer se licúa.</p><blockquote class="pull">Ningún dinero de la historia fue perfecto en las tres.</blockquote>`
+      },
+      {
+        h: "Del trueque a las piedras",
+        html: `<p>En comunidades chicas alcanza el trueque. El problema aparece apenas el comercio se agranda. Necesitás un bien que todo el mundo acepte, no porque le guste, sino porque sabe que después se lo va a poder pasar a otro.</p><p>Las piedras de Rai, en Yap, pesaban tanto que casi no se movían. El valor no estaba en llevarte la piedra a casa. Estaba en que la comunidad acordaba quién era el dueño. Una se hundió en el mar. Según la historia, igual se siguió usando.</p><blockquote class="pull">El objeto físico era casi un detalle. Lo que importaba era el registro compartido.</blockquote>`
+      },
+      {
+        h: "Metal, papel, bancos",
+        html: `<p>Las primeras monedas de metal aparecen en China hacia el siglo XII a.C. y en Grecia hacia el siglo VII a.C. El papel llegó después, en China, hacia el siglo X d.C. No era dinero inventado. Eran recibos de depósito.</p><blockquote class="pull">El papel empieza como un recibo. Termina como un privilegio del Estado.</blockquote><p>En Ámsterdam, en 1609, un banco con garantía del gobierno empezó con reserva del 100%. Después dio créditos. Después llegó el primer default. Recibo. Reserva plena. Crédito. Promesa. Incumplimiento. No es una anécdota holandesa. Es el patrón.</p>`
+      },
+      {
+        h: "1971",
+        html: `<p>Después de la Segunda Guerra se armó Bretton Woods: las divisas contra el dólar, el dólar contra el oro. Ese estándar no estaba disponible para el ciudadano de a pie. Era un arreglo entre Estados.</p><p>En 1971 se rompe la convertibilidad. El dinero pasa a ser fiat: una promesa sin respaldo metálico. Tal y como lo conocemos hoy.</p><p>Ese es el mundo en el que nace Bitcoin. No nace “contra los bancos” en abstracto. Nace después de que el dinero dejó de ser un reclamo sobre algo escaso y pasó a ser, enteramente, una decisión de política.</p>`
+      }
+    ]
+  },
+  {
+    id: "3",
+    title: "Una pequeña apuesta",
+    deck: "El 1%, la opcionalidad, y por qué hoy la misma idea admite Ethereum.",
+    pages: [
+      {
+        h: "Lo escribí en un invierno",
+        html: `<p>El 30 de septiembre de 2018 publiqué un artículo que se llamaba <em>Todos debiéramos tener Bitcoins</em>. No era un momento eufórico. Era el criptowinter. Bitcoin había tocado casi 20.000 dólares a fines de 2017 y un año después se veía abatido. No dado por muerto. Abatido.</p><p>En los mercados alcistas la cabeza se va con el precio. En los bajistas, la industria se pone a trabajar. Yo, en ese invierno, estaba haciendo mi proceso de entendimiento. Y llegué a una conclusión chica, a propósito.</p>`
+      },
+      {
+        h: "Opcionalidad",
+        html: `<p>Si se está gestando una nueva economía, es sensato hacer una pequeña apuesta. Había terminado de leer <em>Antifragilidad</em>, de Nassim Taleb. Taleb describe una forma de decidir cuando el mundo es volátil: armar opciones que te permitan beneficiarte de los buenos resultados acotando lo que perdés en los malos.</p><blockquote class="pull">Si Bitcoin se vuelve el dinero de una nueva economía, te beneficia. Si se destruye, perdiste una apuesta chica.</blockquote><p>Lo que no querés es la posición inversa: cero exposición a un cambio de régimen, y el 100% de tu vida atada a una sola moneda.</p>`
+      },
+      {
+        h: "El 1% no es magia",
+        html: `<p>Esto no es asesoramiento financiero. No lo era el artículo. No lo es este libro. Es una idea.</p><p>Para los más conservadores, en 2018, usé un piso: un 1% de la riqueza. No hace falta calcular el patrimonio al peso. La prueba útil es otra: ¿te deja dormir? Si afecta el sueldo del mes, es demasiado. Si no la sentís, tal vez es demasiado poco para llamarla apuesta.</p><p>Comprar de a poco, en importes chicos, es más honesto que intentar adivinar el piso. Bitcoin es volátil. Fraccionar el objetivo le gana a la fantasía del timing perfecto.</p>`
+      },
+      {
+        h: "El tiempo se mide en halvings",
+        html: `<p>Aproximadamente cada cuatro años Bitcoin reduce a la mitad la emisión de moneda nueva. Eso no es una predicción de precio. Es el reloj de la oferta. Apostar a una nueva economía, acá, es apostar al menos al mediano plazo. Semanas no alcanzan.</p><p>Los mercados hacen lo de siempre: consolidación, auge, caída, otra consolidación. Encima de eso, a largo plazo, el activo fue madurando. Eso no autoriza a nadie a decirte cuánto va a valer el año que viene.</p><blockquote class="pull">El costo que sí vale la pena mirar es el de una posición nula, si resulta que esto no era una moda.</blockquote>`
+      },
+      {
+        h: "Hoy: también Ethereum",
+        html: `<p>Eso era 2018. La apuesta era Bitcoin. Si adelantamos la película hasta hoy, la lógica no cambia. Lo que cambió es el mapa.</p><p>Bitcoin siguió siendo la apuesta al dinero. Al lado se consolidó otra pieza: una computadora que no se apaga. Ethereum es esa pieza. No reemplaza a Bitcoin. Hace otro trabajo.</p><blockquote class="pull">Si Bitcoin es el dinero de una nueva economía, Ethereum es el lugar donde esa economía programa reglas.</blockquote><p>Sigue siendo una apuesta chica. Sigue sin ser un consejo. Y este libro sigue siendo, a propósito, un libro de Bitcoin. A partir de acá pasamos a qué es, en serio.</p>`
+      }
+    ]
+  }
+];
+
+const screens = [{ type: "cover" }, { type: "toc" }];
+CHAPTERS.forEach((ch, ci) => {
+  screens.push({ type: "opener", ch: ci });
+  ch.pages.forEach((_, pi) => screens.push({ type: "page", ch: ci, pi }));
+});
+screens.push({ type: "end" });
+
+let i = 0;
+const app = document.getElementById("app");
+
+function render() {
+  const s = screens[i];
+  const totalRead = screens.filter(x => x.type === "page" || x.type === "opener").length;
+  const readI = screens.slice(0, i + 1).filter(x => x.type === "page" || x.type === "opener").length;
+  const pct = Math.round((readI / Math.max(totalRead, 1)) * 100);
+
+  if (s.type === "cover") {
+    app.innerHTML = `<section class="screen on cover" style="padding:48px 28px calc(28px + env(safe-area-inset-bottom));justify-content:space-between;background:linear-gradient(160deg,#7a1ee0 0%,#6208C4 42%,#14081f 100%)">
+      <div>
+        <div style="font-family:Montserrat,sans-serif;font-weight:600;font-size:clamp(2.4rem,12vw,3.4rem);letter-spacing:-.04em;line-height:.95">BITCOIN</div>
+        <div style="font-family:Montserrat,sans-serif;font-weight:500;font-size:clamp(1.3rem,6vw,1.8rem);letter-spacing:.04em;margin:8px 0 16px">PARA TODOS</div>
+        <div style="width:72px;height:1px;background:#fff;margin-bottom:14px"></div>
+        <div style="font-family:Fraunces,serif;font-size:1.05rem;opacity:.9">Un primer libro</div>
+      </div>
+      <div>
+        <div style="font-family:Montserrat,sans-serif;font-size:11px;letter-spacing:.16em;margin-bottom:18px">DIEGO TORRES</div>
+        <div class="cover-cta" style="padding:0;letter-spacing:.14em">tocá para abrir</div>
+      </div>
+    </section>`;
+    app.querySelector(".screen").onclick = () => { i = 1; render(); };
+    return;
+  }
+  if (s.type === "toc") {
+    app.innerHTML = `<section class="screen on">
+      <div class="topbar"><span>Índice</span><div class="tools">${tools()}</div></div>
+      <h2>Diez capítulos. Hoy hay tres.</h2>
+      <ul class="toc-list">${CHAPTERS.map((c, n) => `<li><button data-ch="${n}"><small>Capítulo ${c.id}</small>${c.title}</button></li>`).join("")}</ul>
+      <div class="foot"><button class="nav" style="width:100%" id="go">empezar</button></div>
+    </section>`;
+    bindTools();
+    app.querySelector("#go").onclick = () => { i = 2; render(); };
+    app.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => {
+      i = screens.findIndex(x => x.type === "opener" && x.ch === +b.dataset.ch);
+      render();
+    });
+    app.querySelector("#go").style.cssText = "font-family:Fraunces,serif;font-size:1.2rem;padding:14px;border:0;background:none;color:var(--violet);width:100%";
+    return;
+  }
+  if (s.type === "opener") {
+    const ch = CHAPTERS[s.ch];
+    app.innerHTML = `<section class="screen on opener">
+      <div class="opener-inner">
+        <div class="opener-kicker">Capítulo ${ch.id}</div>
+        <h1>${ch.title}</h1>
+        <div class="opener-deck">${ch.deck}</div>
+      </div>
+    </section>`;
+    app.querySelector(".screen").onclick = next;
+    return;
+  }
+  if (s.type === "end") {
+    app.innerHTML = `<section class="screen on end">
+      <div class="topbar"><span>Borrador</span><div class="tools">${tools()}</div></div>
+      <h2>Hasta acá llega el prototipo.</h2>
+      <div class="body"><p>Capítulos 1 a 3, en el teléfono. El 4 es Bitcoin como moneda.</p></div>
+      <div class="foot"><div class="nav"><button id="back">índice</button></div></div>
+    </section>`;
+    bindTools();
+    app.querySelector("#back").onclick = () => { i = 1; render(); };
+    return;
+  }
+  const ch = CHAPTERS[s.ch];
+  const p = ch.pages[s.pi];
+  app.innerHTML = `<section class="screen on">
+    <div class="topbar"><span>${ch.id} · ${ch.title}</span><div class="tools">${tools()}</div></div>
+    <div class="body"><h2>${p.h}</h2>${p.html}</div>
+    <div class="foot">
+      <div class="bar"><span style="width:${pct}%"></span></div>
+      <div class="meta">${readI} de ${totalRead}</div>
+      <div class="nav">
+        <button id="prev"${i===0?" disabled":""}>atrás</button>
+        <button id="next">siguiente</button>
+      </div>
+    </div>
+  </section>`;
+  bindTools();
+  app.querySelector("#prev").onclick = prev;
+  app.querySelector("#next").onclick = next;
+}
+
+function tools() {
+  return `<button data-act="size">Aα</button><button data-act="dark">◐</button>`;
+}
+function bindTools() {
+  app.querySelectorAll("[data-act=size]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--size"));
+    document.documentElement.style.setProperty("--size", (cur >= 1.35 ? 1.125 : cur + 0.1) + "rem");
+  });
+  app.querySelectorAll("[data-act=dark]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    document.documentElement.classList.toggle("dark");
+  });
+}
+function next() { if (i < screens.length - 1) { i++; render(); } }
+function prev() { if (i > 0) { i--; render(); } }
+let x0 = null;
+app.addEventListener("touchstart", e => { x0 = e.changedTouches[0].screenX; }, {passive:true});
+app.addEventListener("touchend", e => {
+  if (x0 == null) return;
+  const dx = e.changedTouches[0].screenX - x0;
+  x0 = null;
+  if (dx < -50) next();
+  if (dx > 50) prev();
+}, {passive:true});
+render();
+</script>
+</body>
+</html>
