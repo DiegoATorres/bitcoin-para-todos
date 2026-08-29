@@ -29,3 +29,6 @@ On your phone, same Wi-Fi: `http://<your-mac-ip>:8080` (run `ipconfig getifaddr 
 GitHub Pages, from the `main` branch root. After the first deploy it lives at:
 
 https://diegoatorres.github.io/bitcoin-para-todos/
+
+
+`escuchar` uses the phone’s Spanish voice on the current screen. A two-question check sits at the end of each chapter.

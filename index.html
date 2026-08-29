@@ -53,16 +53,9 @@
     color: #fff;
     padding: 0;
   }
-  .cover-img {
-    flex: 1;
-    width: 100%;
-    object-fit: cover;
-    display: block;
-  }
   .cover-cta {
     font-family: Montserrat, sans-serif;
     text-align: center;
-    padding: 18px 22px calc(28px + env(safe-area-inset-bottom));
     letter-spacing: .12em;
     text-transform: uppercase;
     font-size: 12px;
@@ -101,16 +94,21 @@
     color: var(--violet);
     font-weight: 600;
     margin-bottom: 14px;
+    gap: 8px;
   }
+  .tools { display: flex; align-items: center; gap: 2px; }
   .tools button {
     background: none;
     border: 0;
-    color: var(--mute);
+    color: var(--ink);
     font-family: Montserrat, sans-serif;
     font-size: 13px;
-    padding: 6px 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 10px;
     cursor: pointer;
   }
+  .tools button.on { color: var(--violet); font-weight: 600; }
   h2 {
     font-family: Fraunces, serif;
     font-size: 1.55rem;
@@ -118,7 +116,15 @@
     margin: 0 0 18px;
     font-weight: 600;
   }
-  .body { flex: 1; }
+  .kicker {
+    font-family: Montserrat, sans-serif;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 8px;
+  }
+  .body { flex: 1; overflow: auto; }
   .body p { font-size: var(--size); line-height: 1.55; margin: 0 0 1em; }
   .pull {
     font-family: Fraunces, serif;
@@ -169,6 +175,30 @@
   }
   .nav button:disabled { opacity: .25; }
   .end h2 { margin-top: 40px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .opts button {
+    text-align: left;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    padding: 16px 14px;
+    border: 1px solid var(--bar);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    min-height: 52px;
+    cursor: pointer;
+  }
+  .opts button.ok { border-color: var(--violet); background: rgba(98,8,196,.1); }
+  .opts button.no { opacity: .4; }
+  .fb {
+    margin-top: 16px;
+    color: var(--violet);
+    font-family: Fraunces, serif;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .hint { color: var(--mute); font-size: 13px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -195,6 +225,20 @@ const CHAPTERS = [
       {
         h: "Tres cosas, en este orden",
         html: `<p>Estudiar. Un buen punto de partida sigue siendo <em>The Internet of Money</em>, de Andreas Antonopoulos. Este libro pretende ser esa puerta de entrada en castellano.</p><p>Instalar una billetera de Bitcoin en el teléfono. No para “invertir”. Para ver cómo se siente tener una dirección propia.</p><p>Tener una primera experiencia con poco dinero. Lo suficiente para enviar, recibir y verificar. Lo insuficiente para que un error te quite el sueño.</p><p>Y un consejo que voy a repetir: no te apabulles con los miles de proyectos que existen. Empezá por Bitcoin.</p>`
+      }
+    ],
+    quiz: [
+      {
+        q: "En este libro, Bitcoin se presenta primero como…",
+        opts: ["una receta para hacerse rico", "una tecnología disruptiva, hija de internet", "un banco digital con una app más linda"],
+        ok: 1,
+        fb: "Viene a cambiar reglas, como la electricidad o internet, no a vender un atajo."
+      },
+      {
+        q: "Si alguien de a pie quiere empezar, ¿qué conviene?",
+        opts: ["Comprar muchos proyectos distintos “por las dudas”", "Empezar por Bitcoin, con poco, y sin apabullarse", "Esperar a entender minería y criptografía al detalle"],
+        ok: 1,
+        fb: "Estudiar, tocar una billetera, probar con poco. El resto del libro es Bitcoin a propósito."
       }
     ]
   },
@@ -223,6 +267,20 @@ const CHAPTERS = [
         h: "1971",
         html: `<p>Después de la Segunda Guerra se armó Bretton Woods: las divisas contra el dólar, el dólar contra el oro. Ese estándar no estaba disponible para el ciudadano de a pie. Era un arreglo entre Estados.</p><p>En 1971 se rompe la convertibilidad. El dinero pasa a ser fiat: una promesa sin respaldo metálico. Tal y como lo conocemos hoy.</p><p>Ese es el mundo en el que nace Bitcoin. No nace “contra los bancos” en abstracto. Nace después de que el dinero dejó de ser un reclamo sobre algo escaso y pasó a ser, enteramente, una decisión de política.</p>`
       }
+    ],
+    quiz: [
+      {
+        q: "El dinero, en cualquier época, se juega en tres funciones. ¿Cuáles?",
+        opts: ["Inflación, tasas e impuestos", "Medio de intercambio, unidad de cuenta, reserva de valor", "Oro, papel y crédito"],
+        ok: 1,
+        fb: "Ningún dinero fue perfecto en las tres. Bitcoin entra a esa conversación, no la inventa."
+      },
+      {
+        q: "¿Qué pasa en 1971 que importa para este libro?",
+        opts: ["Se inventa internet", "Se rompe la convertibilidad del dólar al oro: el dinero pasa a ser fiat", "Ámsterdam abre el primer banco"],
+        ok: 1,
+        fb: "El dinero deja de ser un reclamo sobre algo escaso y pasa a ser una decisión de política."
+      }
     ]
   },
   {
@@ -250,6 +308,20 @@ const CHAPTERS = [
         h: "Hoy: también Ethereum",
         html: `<p>Eso era 2018. La apuesta era Bitcoin. Si adelantamos la película hasta hoy, la lógica no cambia. Lo que cambió es el mapa.</p><p>Bitcoin siguió siendo la apuesta al dinero. Al lado se consolidó otra pieza: una computadora que no se apaga. Ethereum es esa pieza. No reemplaza a Bitcoin. Hace otro trabajo.</p><blockquote class="pull">Si Bitcoin es el dinero de una nueva economía, Ethereum es el lugar donde esa economía programa reglas.</blockquote><p>Sigue siendo una apuesta chica. Sigue sin ser un consejo. Y este libro sigue siendo, a propósito, un libro de Bitcoin. A partir de acá pasamos a qué es, en serio.</p>`
       }
+    ],
+    quiz: [
+      {
+        q: "El 1% del capítulo es…",
+        opts: ["un número mágico que todos deberían copiar", "una forma de decir: lo suficientemente chico como para dormir", "un consejo de inversión"],
+        ok: 1,
+        fb: "No es asesoramiento. La prueba útil es si te deja dormir."
+      },
+      {
+        q: "Respecto de Ethereum, el capítulo dice que…",
+        opts: ["reemplaza a Bitcoin", "es la misma idea de opcionalidad, aplicada a otra pieza: una computadora que no se apaga", "hay que dejar Bitcoin y pasar a Ethereum"],
+        ok: 1,
+        fb: "Bitcoin sigue siendo el dinero. Ethereum hace otro trabajo. El libro sigue siendo, a propósito, un libro de Bitcoin."
+      }
     ]
   }
 ];
@@ -258,11 +330,96 @@ const screens = [{ type: "cover" }, { type: "toc" }];
 CHAPTERS.forEach((ch, ci) => {
   screens.push({ type: "opener", ch: ci });
   ch.pages.forEach((_, pi) => screens.push({ type: "page", ch: ci, pi }));
+  (ch.quiz || []).forEach((_, qi) => screens.push({ type: "quiz", ch: ci, qi }));
 });
 screens.push({ type: "end" });
 
 let i = 0;
+let speaking = false;
+let quizOk = false;
 const app = document.getElementById("app");
+const canSpeak = "speechSynthesis" in window;
+
+if (canSpeak) {
+  speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+
+function pickVoice() {
+  const vs = speechSynthesis.getVoices() || [];
+  const rank = v => {
+    const l = (v.lang || "").toLowerCase();
+    if (l.startsWith("es-ar") || /argentin/i.test(v.name)) return 0;
+    if (l.startsWith("es-mx")) return 1;
+    if (l.startsWith("es-us")) return 2;
+    if (l.startsWith("es-es")) return 3;
+    if (l.startsWith("es")) return 4;
+    return 9;
+  };
+  return vs.filter(v => rank(v) < 9).sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+
+function strip(html) {
+  const d = document.createElement("div");
+  d.innerHTML = html;
+  return (d.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function screenText() {
+  const s = screens[i];
+  if (s.type === "page") {
+    const p = CHAPTERS[s.ch].pages[s.pi];
+    return p.h + ". " + strip(p.html);
+  }
+  if (s.type === "opener") {
+    const ch = CHAPTERS[s.ch];
+    return "Capítulo " + ch.id + ". " + ch.title + ". " + ch.deck;
+  }
+  if (s.type === "quiz") {
+    const q = CHAPTERS[s.ch].quiz[s.qi];
+    return q.q + ". " + q.opts.map((o, n) => (n + 1) + ": " + o).join(". ");
+  }
+  if (s.type === "toc") return "Índice. Diez capítulos. Hoy hay tres. " + CHAPTERS.map(c => "Capítulo " + c.id + ", " + c.title).join(". ");
+  if (s.type === "end") return "Hasta acá llega el prototipo. Capítulos 1 a 3, en el teléfono. El 4 es Bitcoin como moneda.";
+  return "";
+}
+
+function stopSpeak() {
+  speaking = false;
+  if (canSpeak) speechSynthesis.cancel();
+  const b = app.querySelector("[data-act=speak]");
+  if (b) { b.textContent = "escuchar"; b.classList.remove("on"); }
+}
+
+function toggleSpeak(e) {
+  if (e) e.stopPropagation();
+  if (!canSpeak) {
+    alert("Este teléfono no puede leer en voz alta.");
+    return;
+  }
+  if (speaking) { stopSpeak(); return; }
+  const text = screenText();
+  if (!text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "es-AR";
+  u.rate = 0.95;
+  const v = pickVoice();
+  if (v) u.voice = v;
+  u.onend = () => { speaking = false; const b = app.querySelector("[data-act=speak]"); if (b) { b.textContent = "escuchar"; b.classList.remove("on"); } };
+  u.onerror = () => stopSpeak();
+  speaking = true;
+  const b = app.querySelector("[data-act=speak]");
+  if (b) { b.textContent = "detener"; b.classList.add("on"); }
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function go(n) {
+  stopSpeak();
+  i = n;
+  quizOk = false;
+  render();
+}
 
 function render() {
   const s = screens[i];
@@ -283,7 +440,7 @@ function render() {
         <div class="cover-cta" style="padding:0;letter-spacing:.14em">tocá para abrir</div>
       </div>
     </section>`;
-    app.querySelector(".screen").onclick = () => { i = 1; render(); };
+    app.querySelector(".screen").onclick = () => go(1);
     return;
   }
   if (s.type === "toc") {
@@ -294,10 +451,9 @@ function render() {
       <div class="foot"><button class="nav" style="width:100%" id="go">empezar</button></div>
     </section>`;
     bindTools();
-    app.querySelector("#go").onclick = () => { i = 2; render(); };
+    app.querySelector("#go").onclick = () => go(2);
     app.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => {
-      i = screens.findIndex(x => x.type === "opener" && x.ch === +b.dataset.ch);
-      render();
+      go(screens.findIndex(x => x.type === "opener" && x.ch === +b.dataset.ch));
     });
     app.querySelector("#go").style.cssText = "font-family:Fraunces,serif;font-size:1.2rem;padding:14px;border:0;background:none;color:var(--violet);width:100%";
     return;
@@ -309,9 +465,11 @@ function render() {
         <div class="opener-kicker">Capítulo ${ch.id}</div>
         <h1>${ch.title}</h1>
         <div class="opener-deck">${ch.deck}</div>
+        <button data-act="speak" style="margin-top:28px;align-self:flex-start;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;font-family:Montserrat,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:12px 16px;min-height:44px;border-radius:99px">escuchar</button>
       </div>
     </section>`;
-    app.querySelector(".screen").onclick = next;
+    app.querySelector(".screen").onclick = e => { if (e.target.closest("[data-act=speak]")) return; next(); };
+    app.querySelector("[data-act=speak]").onclick = toggleSpeak;
     return;
   }
   if (s.type === "end") {
@@ -322,7 +480,53 @@ function render() {
       <div class="foot"><div class="nav"><button id="back">índice</button></div></div>
     </section>`;
     bindTools();
-    app.querySelector("#back").onclick = () => { i = 1; render(); };
+    app.querySelector("#back").onclick = () => go(1);
+    return;
+  }
+  if (s.type === "quiz") {
+    const ch = CHAPTERS[s.ch];
+    const q = ch.quiz[s.qi];
+    const n = s.qi + 1;
+    const total = ch.quiz.length;
+    app.innerHTML = `<section class="screen on">
+      <div class="topbar"><span>${ch.id} · para vos</span><div class="tools">${tools()}</div></div>
+      <div class="body">
+        <div class="kicker">Una pregunta · ${n} de ${total}</div>
+        <h2>${q.q}</h2>
+        <div class="opts">${q.opts.map((o, n) => `<button data-opt="${n}">${o}</button>`).join("")}</div>
+        <div class="fb" id="fb" hidden></div>
+        <p class="hint" id="hint">Tocá una. Si no pega, podés intentar de nuevo.</p>
+      </div>
+      <div class="foot">
+        <div class="nav">
+          <button id="prev">atrás</button>
+          <button id="next" ${quizOk ? "" : "disabled"}>continuar</button>
+        </div>
+      </div>
+    </section>`;
+    bindTools();
+    app.querySelector("#prev").onclick = prev;
+    app.querySelector("#next").onclick = () => { if (quizOk) next(); };
+    app.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+      const n = +b.dataset.opt;
+      const ok = n === q.ok;
+      app.querySelectorAll("[data-opt]").forEach(x => x.classList.remove("ok", "no"));
+      b.classList.add(ok ? "ok" : "no");
+      const fb = app.querySelector("#fb");
+      const hint = app.querySelector("#hint");
+      if (ok) {
+        quizOk = true;
+        fb.hidden = false;
+        fb.textContent = q.fb;
+        hint.hidden = true;
+        app.querySelector("#next").disabled = false;
+      } else {
+        quizOk = false;
+        fb.hidden = false;
+        fb.textContent = "No. Probá otra.";
+        app.querySelector("#next").disabled = true;
+      }
+    });
     return;
   }
   const ch = CHAPTERS[s.ch];
@@ -345,7 +549,10 @@ function render() {
 }
 
 function tools() {
-  return `<button data-act="size">Aα</button><button data-act="dark">◐</button>`;
+  const speak = canSpeak
+    ? `<button data-act="speak" class="${speaking ? "on" : ""}">${speaking ? "detener" : "escuchar"}</button>`
+    : "";
+  return `${speak}<button data-act="size">Aα</button><button data-act="dark">◐</button>`;
 }
 function bindTools() {
   app.querySelectorAll("[data-act=size]").forEach(b => b.onclick = e => {
@@ -357,15 +564,21 @@ function bindTools() {
     e.stopPropagation();
     document.documentElement.classList.toggle("dark");
   });
+  app.querySelectorAll("[data-act=speak]").forEach(b => b.onclick = toggleSpeak);
 }
-function next() { if (i < screens.length - 1) { i++; render(); } }
-function prev() { if (i > 0) { i--; render(); } }
+function next() {
+  if (screens[i] && screens[i].type === "quiz" && !quizOk) return;
+  if (i < screens.length - 1) go(i + 1);
+}
+function prev() { if (i > 0) go(i - 1); }
 let x0 = null;
 app.addEventListener("touchstart", e => { x0 = e.changedTouches[0].screenX; }, {passive:true});
 app.addEventListener("touchend", e => {
   if (x0 == null) return;
   const dx = e.changedTouches[0].screenX - x0;
   x0 = null;
+  const s = screens[i];
+  if (s && s.type === "quiz") return;
   if (dx < -50) next();
   if (dx > 50) prev();
 }, {passive:true});
